@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout · ShopEasy</title>
+  <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230f172a'/><path d='M18 26h28l-3 24H21l-3-24z' fill='%236366f1'/><path d='M24 26v-4a8 8 0 0 1 16 0v4' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    :root { --brand-bg:#0f172a; --brand-accent:#6366f1; --brand-accent-2:#22c55e; }
+    body { background: linear-gradient(180deg, var(--brand-bg), #12172a); color:#e5e7eb; min-height:100vh; display:flex; flex-direction:column; }
+    .navbar { background: rgba(15,23,42,.8)!important; border-bottom:1px solid rgba(99,102,241,.2); }
+    .btn-brand { background: var(--brand-accent); border:none; }
+    .card { background: radial-gradient(120% 120% at 50% 0%, #0e1630 0%, #0a1020 65%, #090f1a 100%); border:1px solid rgba(99,102,241,.15); color:#dbeafe; }
+    .form-control,.form-select { background:#0b1120; border:1px solid rgba(99,102,241,.35); color:#e5e7eb; }
+    .form-control:focus,.form-select:focus { border-color:var(--brand-accent); box-shadow:0 0 0 .2rem rgba(99,102,241,.2); }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-bag-check-fill me-2 text-warning"></i>ShopEasy</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-grid-3x3-gap me-1"></i>Products</a></li>
+        <li class="nav-item"><a class="nav-link" href="orders.html"><i class="bi bi-receipt me-1"></i>My Orders</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin-dashboard.html"><i class="bi bi-speedometer2 me-1"></i>Admin</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-3">
+        <a class="btn btn-ghost position-relative" href="cart.html">
+          <i class="bi bi-cart3"></i>
+          <span id="navCartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <div class="p-3 px-4 mb-4" style="background:linear-gradient(90deg, rgba(99,102,241,.2), rgba(34,197,94,.15)); border:1px solid rgba(99,102,241,.2); border-radius:14px;">
+    <h1 class="h4 m-0"><i class="bi bi-truck me-2"></i>Checkout</h1>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card p-3">
+        <h5 class="mb-3">Shipping Details</h5>
+        <form id="shipForm" class="vstack gap-3">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Full Name</label><input class="form-control" required name="name"></div>
+            <div class="col-md-6"><label class="form-label">Email</label><input type="email" class="form-control" required name="email"></div>
+            <div class="col-12"><label class="form-label">Address</label><input class="form-control" required name="address"></div>
+            <div class="col-md-6"><label class="form-label">City</label><input class="form-control" required name="city"></div>
+            <div class="col-md-3"><label class="form-label">State</label><input class="form-control" required name="state"></div>
+            <div class="col-md-3"><label class="form-label">Zip</label><input class="form-control" required name="zip"></div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-brand" type="submit"><i class="bi bi-cash-coin me-1"></i>Place Order</button>
+            <a href="cart.html" class="btn btn-outline-light">Back to Cart</a>
+          </div>
+          <p class="text-secondary small m-0"><i class="bi bi-shield-lock me-1"></i>Demo: payment is simulated. Real payments would be added later.</p>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card p-3">
+        <h5>Order Summary</h5>
+        <div id="summaryItems" class="small"></div>
+        <hr>
+        <div class="d-flex justify-content-between"><span>Subtotal</span><strong id="ckSubtotal">$0.00</strong></div>
+        <div class="d-flex justify-content-between"><span>Shipping</span><strong id="ckShipping">$0.00</strong></div>
+        <div class="d-flex justify-content-between"><span>Tax</span><strong id="ckTax">$0.00</strong></div>
+        <div class="d-flex justify-content-between fs-5 mt-2"><span>Total</span><strong id="ckTotal">$0.00</strong></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+<script src="https://cdn.jsdelivr.net/npm/axios@1.7.8/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function getCart(){ try { return JSON.parse(localStorage.getItem('cart')) || []; } catch { return []; } }
+  function setCart(c){ localStorage.setItem('cart', JSON.stringify(c)); }
+  function cartTotals(){
+    const cart = getCart(); const subtotal = cart.reduce((s,i)=>s+i.price*i.quantity,0);
+    const shipping = subtotal>0 ? 5 : 0; const tax = +(subtotal*0.1).toFixed(2);
+    const total = +(subtotal+shipping+tax).toFixed(2); return { subtotal, shipping, tax, total };
+  }
+  function money(n){ return '$' + (n ?? 0).toFixed(2); }
+  function renderCartCount(){ const count = getCart().reduce((s,i)=>s+i.quantity,0); const badge = document.getElementById('navCartCount'); if (badge) badge.textContent = count; }
+
+  function renderSummary() {
+    const items = getCart();
+    const wrap = document.getElementById('summaryItems');
+    wrap.innerHTML = items.map(i => `
+      <div class="d-flex justify-content-between">
+        <span>${i.name} × ${i.quantity}</span><span>${money(i.price * i.quantity)}</span>
+      </div>
+    `).join('') || '<div class="text-secondary">No items.</div>';
+    const t = cartTotals();
+    document.getElementById('ckSubtotal').textContent = money(t.subtotal);
+    document.getElementById('ckShipping').textContent = money(t.shipping);
+    document.getElementById('ckTax').textContent = money(t.tax);
+    document.getElementById('ckTotal').textContent = money(t.total);
+  }
+
+  // Pure frontend-only: simulate order success without backend
+  function simulateOrder(e){
+    e.preventDefault();
+    const items = getCart();
+    if (!items.length){ alert('Your cart is empty'); return; }
+    const orderId = 'ORD-' + Math.random().toString(36).slice(2,8).toUpperCase();
+    localStorage.setItem('last_order_id', orderId);
+    setCart([]);
+    location.href = 'order-success.html?orderId=' + encodeURIComponent(orderId);
+  }
+
+  document.getElementById('shipForm').addEventListener('submit', simulateOrder);
+  document.addEventListener('DOMContentLoaded', ()=>{ renderSummary(); renderCartCount(); });
+</script>
+</body>
+</html>
